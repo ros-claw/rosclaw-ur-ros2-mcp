@@ -12,6 +12,46 @@ This MCP server enables LLM agents to control a UR5/UR5e robotic arm through the
 LLM Agent  ──MCP──►  rosclaw-ur-ros2-mcp  ──ROS2──►  UR5/UR5e
 ```
 
+## SDK Information
+
+| Property | Value |
+|----------|-------|
+| **SDK Name** | Universal Robots ROS2 Driver |
+| **SDK Version** | 2.4.0+ |
+| **Protocol** | ROS2 (Robot Operating System 2) |
+| **Source Repository** | [UniversalRobots/Universal_Robots_ROS2_Driver](https://github.com/UniversalRobots/Universal_Robots_ROS2_Driver) |
+| **Documentation** | [ROS2 Driver Docs](https://docs.universal-robots.com/Universal_Robots_ROS2_Documentation/doc/ur_robot_driver/ur_robot_driver/doc/index.html) |
+| **ROS2 Version** | Humble / Jazzy |
+| **License** | Apache-2.0 |
+| **Generated** | 2026-04-07 |
+
+## Hardware Specification
+
+| Specification | Value |
+|--------------|-------|
+| **Robot Model** | Universal Robots UR5 / UR5e |
+| **Degrees of Freedom** | 6 |
+| **Payload** | 5 kg (UR5) / 5 kg (UR5e) |
+| **Reach** | 850 mm |
+| **Repeatability** | ±0.03 mm (UR5e) |
+| **Weight** | 20.5 kg (UR5) / 20.5 kg (UR5e) |
+| **Footprint** | Ø 149 mm |
+| **Joint Range** | ±360° (all joints) |
+| **Max Joint Speed** | 3.15 rad/s (base joints), 6.28 rad/s (wrist) |
+| **Protocol** | ROS2 Topics & Services |
+| **Controller** | UR Control Box (CB3 or e-Series) |
+
+### Joint Configuration
+
+| Joint | Type | Range | Max Speed |
+|-------|------|-------|-----------|
+| shoulder_pan | Revolute | ±360° | 3.15 rad/s |
+| shoulder_lift | Revolute | ±360° | 3.15 rad/s |
+| elbow | Revolute | ±360° | 3.15 rad/s |
+| wrist_1 | Revolute | ±360° | 6.28 rad/s |
+| wrist_2 | Revolute | ±360° | 6.28 rad/s |
+| wrist_3 | Revolute | ±360° | 6.28 rad/s |
+
 ## Features
 
 - **6-DOF joint control**: Direct joint position commands
@@ -21,16 +61,6 @@ LLM Agent  ──MCP──►  rosclaw-ur-ros2-mcp  ──ROS2──►  UR5/UR5
 - **Safety guards**: Joint limits and workspace limits enforced
 - **ROS2 integration**: Native rclpy node, subscribes to `/joint_states`
 - **Async design**: Background ROS2 spin thread
-
-## Hardware
-
-| Field | Value |
-|-------|-------|
-| Robot | Universal Robots UR5 / UR5e |
-| Protocol | ROS2 (Robot Operating System 2) |
-| ROS2 Version | Humble / Jazzy |
-| Joint Topics | `/joint_states`, `/joint_group_position_controller/commands` |
-| Motion | MoveIt 2 (IK/trajectory planning) |
 
 ## Installation
 
@@ -51,9 +81,7 @@ uv pip install -e .
 pip install -e .
 ```
 
-## Quick Start
-
-### Prerequisites
+### Dependencies
 
 ```bash
 # Install UR ROS2 driver
@@ -66,6 +94,8 @@ ros2 launch ur_robot_driver ur_control.launch.py \
 # Or simulation
 ros2 launch ur_simulation_gazebo ur_sim_control.launch.py
 ```
+
+## Quick Start
 
 ### Run as MCP Server
 
@@ -82,7 +112,10 @@ python src/ur_mcp_server.py
     "rosclaw-ur": {
       "command": "bash",
       "args": ["-c", "source /opt/ros/humble/setup.bash && python /path/to/rosclaw-ur-ros2-mcp/src/ur_mcp_server.py"],
-      "transportType": "stdio"
+      "transportType": "stdio",
+      "description": "UR5 via ROS2",
+      "sdk_version": "2.4.0+",
+      "sdk_source": "https://github.com/UniversalRobots/Universal_Robots_ROS2_Driver"
     }
   }
 }
@@ -112,6 +145,7 @@ python src/ur_mcp_server.py
 | `ur5://joints` | Joint limits and velocity limits |
 | `ur5://workspace` | Workspace (cylinder) limits |
 | `ur5://connection` | ROS2 connection status |
+| `ur5://sdk_info` | SDK metadata and version |
 
 ## Joint Reference
 
@@ -119,7 +153,7 @@ python src/ur_mcp_server.py
 |-------|-------|-------------|
 | shoulder_pan_joint | ±360° | 3.15 rad/s |
 | shoulder_lift_joint | ±360° | 3.15 rad/s |
-| elbow_joint | ±180° | 3.15 rad/s |
+| elbow_joint | ±360° | 3.15 rad/s |
 | wrist_1_joint | ±360° | 6.28 rad/s |
 | wrist_2_joint | ±360° | 6.28 rad/s |
 | wrist_3_joint | ±360° | 6.28 rad/s |
@@ -145,6 +179,68 @@ HOME = {
 }
 ```
 
+## Safety Information
+
+**WARNING:** This MCP server controls a 20+ kg industrial robot arm. Improper use can cause:
+- Serious injury or death
+- Equipment damage
+- Property damage
+
+### Safety Features
+
+| Feature | Description |
+|---------|-------------|
+| **Joint Limits** | ±360° enforced in software |
+| **Velocity Limits** | Base: 3.15 rad/s, Wrist: 6.28 rad/s |
+| **Workspace Limits** | Cylinder: 0.85m radius, 0.05-1.2m height |
+| **Emergency Stop** | Physical E-stop on pendant and controller |
+
+### Safety Levels
+
+| Level | Color | Description | Example |
+|-------|-------|-------------|---------|
+| **CRITICAL** | 🔴 | Immediate danger | Collision, excessive force |
+| **HIGH** | 🟠 | Potential damage | Near workspace boundary |
+| **MEDIUM** | 🟡 | Caution needed | High-speed motion |
+| **LOW** | 🟢 | Informational | Normal operation |
+
+### Emergency Procedures
+
+1. **Immediate Stop**: Press physical E-stop button
+2. **Power Off**: Disconnect controller power if needed
+3. **Reset**: Release E-stop and restart program
+
+## ROS2 Topics
+
+| Topic | Type | Description |
+|-------|------|-------------|
+| `/joint_states` | sensor_msgs/JointState | Joint positions, velocities, efforts |
+| `/tf` | tf2_msgs/TFMessage | Transform tree |
+| `/joint_group_position_controller/commands` | std_msgs/Float64MultiArray | Joint commands |
+
+## Error Handling
+
+### Error Codes
+
+| Code | Name | Severity | Description |
+|------|------|----------|-------------|
+| -1 | CONNECTION_FAILED | 🟠 error | ROS2 node initialization failed |
+| -2 | INVALID_JOINT | 🟠 error | Unknown joint name |
+| -3 | JOINT_LIMIT | 🔴 critical | Position outside limits |
+| -4 | WORKSPACE_VIOLATION | 🔴 critical | Pose outside workspace |
+| -5 | SPEED_LIMIT | 🟠 error | Speed exceeds maximum |
+| -6 | PROTECTIVE_STOP | 🔴 critical | Robot in protective stop |
+
+### Troubleshooting
+
+| Issue | Possible Cause | Solution |
+|-------|---------------|----------|
+| Connection failed | ROS2 not running | Start ROS2 daemon |
+| Connection failed | Driver not launched | Launch UR ROS2 driver |
+| Command rejected | Protective stop | Release E-stop, unlock |
+| Command rejected | Joint limit | Check joint position limits |
+| Slow response | Network latency | Check Ethernet connection |
+
 ## Dependencies
 
 - Python 3.10+
@@ -158,21 +254,39 @@ HOME = {
 
 ```
 ur_mcp_server.py
-├── UR5State         — Robot state dataclass
-├── UR5ROS2Bridge    — ROS2 Node (extends rclpy.Node)
+├── SDK_METADATA      — SDK version and source info
+├── UR5State          — Robot state dataclass
+├── UR5ROS2Bridge     — ROS2 Node (extends rclpy.Node)
 │   ├── _joint_state_callback() — /joint_states subscriber
 │   ├── publish_joint_command() — /joint_group_position_controller publisher
 │   ├── _validate_joint_positions() — Safety check
 │   └── _validate_cartesian_pose() — Workspace check
-└── MCP Tools        — FastMCP tool definitions
+└── MCP Tools         — FastMCP tool definitions
 ```
+
+## References
+
+- [UR ROS2 Driver GitHub](https://github.com/UniversalRobots/Universal_Robots_ROS2_Driver)
+- [UR ROS2 Documentation](https://docs.universal-robots.com/Universal_Robots_ROS2_Documentation/)
+- [Universal Robots Official](https://www.universal-robots.com/)
+- [ROS2 Documentation](https://docs.ros.org/)
+- [MCP Protocol](https://modelcontextprotocol.io/)
 
 ## License
 
 MIT License — See [LICENSE](LICENSE)
+
+The underlying UR ROS2 Driver is licensed under Apache-2.0.
 
 ## Part of ROSClaw
 
 - [rosclaw-g1-dds-mcp](https://github.com/ros-claw/rosclaw-g1-dds-mcp) — Unitree G1 (DDS)
 - [rosclaw-ur-ros2-mcp](https://github.com/ros-claw/rosclaw-ur-ros2-mcp) — UR5 arm (ROS2)
 - [rosclaw-gimbal-mcp](https://github.com/ros-claw/rosclaw-gimbal-mcp) — GCU Gimbal (Serial)
+- [rosclaw-ur-rtde-mcp](https://github.com/ros-claw/rosclaw-ur-rtde-mcp) — UR5 via RTDE
+
+---
+
+**Generated by ROSClaw SDK-to-MCP Transformer**
+
+*SDK Version: Universal Robots ROS2 Driver 2.4.0+ | Protocol: ROS2*

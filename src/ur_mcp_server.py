@@ -4,6 +4,23 @@ ROSClaw UR ROS2 MCP Server
 Universal Robots UR5/UR5e Robotic Arm MCP Server using ROS2.
 Part of the ROSClaw Embodied Intelligence Operating System.
 
+SDK Information:
+    Name: Universal Robots ROS2 Driver
+    Version: 2.4.0+
+    Protocol: ROS2 (Robot Operating System 2)
+    Source: https://github.com/UniversalRobots/Universal_Robots_ROS2_Driver
+    Documentation: https://docs.universal-robots.com/Universal_Robots_ROS2_Documentation/
+    License: Apache-2.0
+    ROS2 Version: Humble / Jazzy
+
+Hardware: Universal Robots UR5/UR5e
+    DOF: 6
+    Payload: 5 kg
+    Reach: 850 mm
+    Repeatability: ±0.03 mm
+    Weight: 20.5 kg
+    Joint Range: ±360° (all joints)
+
 Features:
 - ROS2 communication via rclpy
 - UR5 actions: move_to_home, move_ee_to_pose, close_gripper
@@ -11,11 +28,17 @@ Features:
 - Safety guards for workspace limits
 - State monitoring (joint states, end-effector pose)
 
-Hardware: Universal Robots UR5/UR5e
-Protocol: ROS2 (Robot Operating System 2)
+Safety Notice:
+    This server controls a 20+ kg industrial robot. Always ensure:
+    - Emergency stop procedures are in place
+    - Workspace is clear of obstacles
+    - Operators are trained and authorized
+
+Generated: 2026-04-07
 """
 
 import asyncio
+import json
 import rclpy
 from rclpy.node import Node
 from rclpy.action import ActionClient
@@ -25,6 +48,19 @@ from std_msgs.msg import Float64MultiArray
 from typing import Optional, Dict, List, Tuple
 from dataclasses import dataclass
 from mcp.server.fastmcp import FastMCP
+
+# SDK Metadata
+SDK_METADATA = {
+    "name": "Universal_Robots_ROS2_Driver",
+    "version": "2.4.0+",
+    "protocol": "ROS2",
+    "source_url": "https://github.com/UniversalRobots/Universal_Robots_ROS2_Driver",
+    "doc_url": "https://docs.universal-robots.com/Universal_Robots_ROS2_Documentation/",
+    "license": "Apache-2.0",
+    "hardware_models": ["UR5", "UR5e"],
+    "ros2_version": "Humble / Jazzy",
+    "generated_at": "2026-04-07",
+}
 
 # Initialize MCP Server
 mcp = FastMCP("rosclaw-ur")
@@ -238,6 +274,18 @@ def shutdown_ros():
 
 
 # ============ MCP Tools ============
+
+@mcp.tool()
+async def get_sdk_info() -> str:
+    """
+    Get SDK metadata and version information.
+
+    Returns:
+        JSON string with SDK metadata including version,
+        ROS2 compatibility, and hardware models.
+    """
+    return json.dumps(SDK_METADATA, indent=2)
+
 
 @mcp.tool()
 async def connect_ur5() -> str:
@@ -628,6 +676,17 @@ async def get_connection_status() -> str:
         return "Connected to UR5 via ROS2"
     else:
         return "Disconnected"
+
+
+@mcp.resource("ur5://sdk_info")
+async def get_sdk_info_resource() -> str:
+    """
+    Get SDK metadata and protocol information.
+
+    Returns:
+        SDK name, version, ROS2 compatibility, and hardware specifications.
+    """
+    return json.dumps(SDK_METADATA, indent=2)
 
 
 if __name__ == "__main__":
