@@ -1,0 +1,107 @@
+{
+  "embodiment_id": "ur_ros2_v1",
+  "embodiment_name": "Universal Robots UR5/UR5e (ROS2)",
+  "version": "1.0.0",
+  "meta": {
+    "manufacturer": "Universal Robots",
+    "model": "UR5/UR5e",
+    "description": "6-DOF collaborative industrial arm with ROS2 interface",
+    "url": "https://www.universal-robots.com/products/ur5e/",
+    "tags": ["collaborative", "industrial", "ros2", "ur5", "ur5e"],
+    "difficulty": "intermediate",
+    "release_date": "2018-06",
+    "generated_by": "sdk_to_mcp_v2.0"
+  },
+  "kinematics": {
+    "base_frame": "base_link",
+    "tcp_frame": "wrist_3_link",
+    "dof": 6,
+    "joint_topology": "serial",
+    "workspace_type": "cylindrical"
+  },
+  "joints": {
+    "names": [
+      "shoulder_pan_joint",
+      "shoulder_lift_joint",
+      "elbow_joint",
+      "wrist_1_joint",
+      "wrist_2_joint",
+      "wrist_3_joint"
+    ],
+    "limits": {
+      "position_rad": {
+        "shoulder_pan_joint": [-6.28319, 6.28319],
+        "shoulder_lift_joint": [-6.28319, 6.28319],
+        "elbow_joint": [-6.28319, 6.28319],
+        "wrist_1_joint": [-6.28319, 6.28319],
+        "wrist_2_joint": [-6.28319, 6.28319],
+        "wrist_3_joint": [-6.28319, 6.28319]
+      },
+      "velocity_rad_s": {
+        "shoulder_pan_joint": 3.15,
+        "shoulder_lift_joint": 3.15,
+        "elbow_joint": 3.15,
+        "wrist_1_joint": 6.28,
+        "wrist_2_joint": 6.28,
+        "wrist_3_joint": 6.28
+      }
+    }
+  },
+  "semantics": {
+    "robot_type": "collaborative_arm",
+    "affordances": [
+      "grasping",
+      "pick_and_place",
+      "assembly",
+      "polishing",
+      "welding",
+      "dispensing"
+    ],
+    "end_effector_capabilities": ["gripper_2f", "gripper_3f", "vacuum"],
+    "typical_payload_kg": 5.0,
+    "max_payload_kg": 5.0,
+    "reach_m": 0.85,
+    "repeatability_mm": 0.03,
+    "human_collaboration": {
+      "force_limiting": true,
+      "speed_reduced_mode": true,
+      "safety_rated_monitored_stop": true
+    }
+  },
+  "sdk_mappings": {
+    "ros2_driver": "Universal_Robots_ROS2_Driver",
+    "protocol": "ROS2",
+    "ros2_version": "Humble/Jazzy"
+  },
+  "physical_firewall": {
+    "engine": "mujoco",
+    "validation_level": "dynamic_stability",
+    "mjlab_validation_required": true,
+    "max_simulation_horizon_sec": 2.0,
+    "constraints": {
+      "self_collision": false,
+      "environment_collision": true,
+      "joint_position_limits": true,
+      "joint_velocity_limits": true
+    },
+    "safety_margins": {
+      "joint_position": 0.05,
+      "joint_velocity": 0.1
+    }
+  },
+  "mcp_server_config": {
+    "tools": [
+      "move_to_home",
+      "move_ee_to_pose",
+      "get_joint_states",
+      "get_ee_pose",
+      "open_gripper",
+      "close_gripper"
+    ],
+    "resources": [
+      "ur://state/joints",
+      "ur://state/pose"
+    ],
+    "transport": "stdio"
+  }
+}
