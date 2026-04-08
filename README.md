@@ -1,5 +1,7 @@
 # rosclaw-ur-ros2-mcp
 
+🌐 **English** | [中文](./README.zh.md)
+
 ROSClaw MCP Server for **Universal Robots UR5/UR5e Robotic Arm** via ROS2.
 
 Part of the [ROSClaw](https://github.com/ros-claw) Embodied Intelligence Operating System.
